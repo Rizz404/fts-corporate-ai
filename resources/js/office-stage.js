@@ -2,15 +2,14 @@ import { createNarrator } from './narrator.js';
 import { createSound } from './sound.js';
 import { sceneLinkFromClick } from './shared/navigation.js';
 
-const EXIT_MS = 300;
 const THINK_MS = 450;
 const TYPE_MAX_MS = 2800;
 const TYPE_MIN_STEP_MS = 12;
 const TYPE_MAX_STEP_MS = 32;
-const DWELL_MS = 4500;
-const OUT_MS = 380;
-const SWIPE_MIN_PX = 60;
-const SWIPE_MAX_OFF_AXIS_PX = 60;
+// stage.css keeps its exit animations at or below these holds.
+const EXIT_PLAIN_MS = 320;
+const EXIT_SOUND_MS = 560;
+const EXIT_TOUR_MS = 820;
 
 function storageKey(userId, name) {
     return `fts-office:${userId ?? 'guest'}:${name}`;
@@ -37,66 +36,34 @@ function prefersReducedMotion() {
 }
 
 function stageElement() {
-    return document.querySelector('.ws, .auth');
-}
-
-function isTypingTarget(target) {
-    return target instanceof Element && Boolean(target.closest('input, textarea, select, [contenteditable]'));
+    return document.querySelector('.stage');
 }
 
 /**
- * The AI presenter. On the reception it runs a slide deck: the character
- * introduces the app slide by slide with typed subtitles, optional voice,
- * autoplay, keyboard and swipe navigation. On other pages it only types the
- * room's greeting. The full text is always in the HTML, links keep working
- * without JS, and only UI preferences (sound) are stored, namespaced per user;
- * never messages, tickets, or personal data.
+ * The AI presenter on a full-screen stage. It types the scene's greeting
+ * after a short "thinking" beat, optionally reads it aloud, and walks the
+ * user to the next room: the stage eases out while a short tour line says
+ * where the assistant is going. The full text is always in the HTML and
+ * links keep working without JS. Only UI preferences (sound) are stored,
+ * namespaced per user; never messages, tickets, or personal data.
  *
- * config: { userId, intro, lang, accent, slides: [{ text, title, accent }] }
+ * config: { userId, intro, lang }
  */
 export function officeStage(config = {}) {
-    const slides = Array.isArray(config.slides) ? config.slides : [];
-
     return {
-        // deck
-        count: slides.length,
-        index: 0,
-        prevIndex: null,
-        direction: 'next',
-        autoplay: false,
-        dwelling: false,
-        dwellMs: DWELL_MS,
-        // narration
         narratorSupported: false,
         speaking: false,
         voice: false,
         soundOn: false,
         thinking: false,
         typing: false,
-        typed: slides[0]?.text ?? config.intro ?? '',
+        typed: config.intro ?? '',
         narrator: null,
         sound: null,
         onClick: null,
         onPageShow: null,
-        onKeydown: null,
-        onFocusAsk: null,
         typeTimer: null,
-        outTimer: null,
-        dwellTimer: null,
-        touchX: 0,
-        touchY: 0,
-
-        get accentNow() {
-            return slides[this.index]?.accent ?? config.accent ?? 'iris';
-        },
-
-        get titleNow() {
-            return slides[this.index]?.title ?? '';
-        },
-
-        get textNow() {
-            return slides[this.index]?.text ?? config.intro ?? '';
-        },
+        leaving: false,
 
         init() {
             this.narrator = createNarrator();
@@ -113,198 +80,45 @@ export function officeStage(config = {}) {
             document.addEventListener('click', this.onClick);
             window.addEventListener('pageshow', this.onPageShow);
 
-            if (this.count > 0) {
-                const fromHash = Number.parseInt(window.location.hash.replace('#slide-', ''), 10);
-                if (Number.isInteger(fromHash) && fromHash >= 1 && fromHash <= this.count) {
-                    this.index = fromHash - 1;
-                }
-
-                this.onKeydown = (event) => this.handleKeydown(event);
-                this.onFocusAsk = () => this.focusAsk();
-                document.addEventListener('keydown', this.onKeydown);
-                window.addEventListener('deck:focus-ask', this.onFocusAsk);
-            }
-
+            this.readyWhenImageLoads();
             this.startTyping();
         },
 
         destroy() {
             document.removeEventListener('click', this.onClick);
-            document.removeEventListener('keydown', this.onKeydown);
             window.removeEventListener('pageshow', this.onPageShow);
-            window.removeEventListener('deck:focus-ask', this.onFocusAsk);
             window.clearTimeout(this.typeTimer);
-            window.clearTimeout(this.outTimer);
-            window.clearTimeout(this.dwellTimer);
             this.narrator?.stop();
             this.sound?.close();
         },
 
-        pad(number) {
-            return String(number).padStart(2, '0');
-        },
+        /** Hides the "getting ready" loader once the scene image is in. */
+        readyWhenImageLoads() {
+            const stage = stageElement();
+            const loader = stage?.querySelector('[data-stage-loader]');
+            const image = stage?.querySelector('.stage-image');
+            const ready = () => loader?.classList.add('is-ready');
 
-        slideClass(position) {
-            return { 'is-active': this.index === position, 'is-out': this.prevIndex === position };
-        },
-
-        // ----- deck navigation ------------------------------------------------
-
-        go(position) {
-            if (this.count === 0) {
-                return;
-            }
-            const target = Math.min(Math.max(position, 0), this.count - 1);
-            if (target === this.index) {
-                return;
-            }
-
-            this.direction = target > this.index ? 'next' : 'prev';
-            this.prevIndex = this.index;
-            this.index = target;
-
-            window.clearTimeout(this.outTimer);
-            this.outTimer = window.setTimeout(
-                () => {
-                    this.prevIndex = null;
-                },
-                prefersReducedMotion() ? 0 : OUT_MS,
-            );
-
-            this.narrator.stop();
-            this.speaking = false;
-            this.cancelDwell();
-            if (this.soundOn) {
-                this.sound.play('toggle');
-            }
-            try {
-                window.history.replaceState(null, '', `#slide-${target + 1}`);
-            } catch {
-                // History can be unavailable in sandboxed frames; the deck still works.
-            }
-            this.startTyping();
-        },
-
-        next() {
-            this.go(this.index + 1);
-        },
-
-        prev() {
-            this.go(this.index - 1);
-        },
-
-        handleKeydown(event) {
-            if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey || isTypingTarget(event.target)) {
-                return;
-            }
-            if (document.querySelector('.ws.is-copilot-open')) {
-                return;
-            }
-
-            const keys = {
-                ArrowRight: () => this.next(),
-                PageDown: () => this.next(),
-                ArrowLeft: () => this.prev(),
-                PageUp: () => this.prev(),
-                Home: () => this.go(0),
-                End: () => this.go(this.count - 1),
-            };
-            const action = keys[event.key];
-            if (action) {
-                event.preventDefault();
-                action();
-            }
-        },
-
-        touchStart(event) {
-            const touch = event.changedTouches?.[0];
-            this.touchX = touch?.clientX ?? 0;
-            this.touchY = touch?.clientY ?? 0;
-        },
-
-        touchEnd(event) {
-            const touch = event.changedTouches?.[0];
-            if (!touch || isTypingTarget(event.target)) {
-                return;
-            }
-            const dx = touch.clientX - this.touchX;
-            const dy = touch.clientY - this.touchY;
-            if (Math.abs(dx) < SWIPE_MIN_PX || Math.abs(dy) > SWIPE_MAX_OFF_AXIS_PX) {
-                return;
-            }
-            if (dx < 0) {
-                this.next();
-            } else {
-                this.prev();
-            }
-        },
-
-        /** Ctrl/Cmd+K on the reception: jump to the last slide and focus its command bar. */
-        focusAsk() {
-            this.go(this.count - 1);
-            window.setTimeout(
-                () => document.getElementById('hero-command')?.focus({ preventScroll: true }),
-                prefersReducedMotion() ? 0 : 500,
-            );
-        },
-
-        // ----- autoplay -------------------------------------------------------
-
-        toggleAutoplay() {
-            this.autoplay = !this.autoplay;
-            if (!this.autoplay) {
-                this.cancelDwell();
+            if (!image || image.complete) {
+                ready();
 
                 return;
             }
-            if (this.index === this.count - 1) {
-                this.go(0);
-
-                return;
-            }
-            if (!this.thinking && !this.typing && !this.speaking) {
-                this.scheduleAdvance();
-            }
+            image.addEventListener('load', ready, { once: true });
+            image.addEventListener('error', ready, { once: true });
         },
 
-        scheduleAdvance(ms = DWELL_MS) {
-            if (!this.autoplay) {
-                return;
-            }
-            this.cancelDwell();
-            if (this.index >= this.count - 1) {
-                this.autoplay = false;
-
-                return;
-            }
-            this.dwellMs = ms;
-            this.dwelling = true;
-            this.dwellTimer = window.setTimeout(() => {
-                this.dwelling = false;
-                this.next();
-            }, ms);
-        },
-
-        cancelDwell() {
-            window.clearTimeout(this.dwellTimer);
-            this.dwelling = false;
-        },
-
-        // ----- typed subtitles and voice -------------------------------------
+        // ----- typed greeting and voice --------------------------------------
 
         /** The text appears after a short "thinking" beat, character by character. */
         startTyping() {
             window.clearTimeout(this.typeTimer);
-            const full = this.textNow;
+            const full = config.intro ?? '';
             this.thinking = false;
             this.typing = false;
 
             if (full === '' || prefersReducedMotion()) {
                 this.typed = full;
-                if (this.voice) {
-                    this.speakNow();
-                }
-                this.afterNarration();
 
                 return;
             }
@@ -321,7 +135,6 @@ export function officeStage(config = {}) {
                 this.typed = characters.slice(0, shown).join('');
                 if (shown >= characters.length) {
                     this.typing = false;
-                    this.afterNarration();
 
                     return;
                 }
@@ -342,24 +155,13 @@ export function officeStage(config = {}) {
             window.clearTimeout(this.typeTimer);
             this.thinking = false;
             this.typing = false;
-            this.typed = this.textNow;
-            this.afterNarration();
-        },
-
-        /** Called when the subtitle is complete (and the voice, if any, is not still reading). */
-        afterNarration() {
-            if (this.autoplay && !this.speaking) {
-                this.scheduleAdvance();
-            }
+            this.typed = config.intro ?? '';
         },
 
         speakNow() {
-            this.speaking = this.narrator.speak(this.textNow, config.lang ?? 'id-ID', {
+            this.speaking = this.narrator.speak(config.intro ?? '', config.lang ?? 'id-ID', {
                 onEnd: () => {
                     this.speaking = false;
-                    if (this.autoplay && !this.typing && !this.thinking) {
-                        this.scheduleAdvance(1200);
-                    }
                 },
             });
             if (!this.speaking) {
@@ -388,28 +190,41 @@ export function officeStage(config = {}) {
             }
         },
 
-        // ----- leaving a page -------------------------------------------------
+        // ----- walking to the next room --------------------------------------
 
         handleClick(event) {
             const url = sceneLinkFromClick(event);
-            if (!url) {
+            if (!url || this.leaving) {
                 return;
             }
             event.preventDefault();
+            this.leaving = true;
             this.narrator.stop();
 
             const reducedMotion = prefersReducedMotion();
+            const line = event.target.closest('a[href]')?.dataset.tourLine ?? '';
+            const tour = stageElement()?.querySelector('[data-stage-tour]');
+
+            if (line !== '' && tour) {
+                tour.textContent = line;
+                tour.classList.add('is-visible');
+            }
             if (this.soundOn) {
                 this.sound.play('enter');
             }
             if (!reducedMotion) {
                 stageElement()?.classList.add('is-leaving');
             }
-            window.setTimeout(() => window.location.assign(url.href), reducedMotion ? 0 : EXIT_MS);
+
+            const hold = reducedMotion ? 0 : line !== '' ? EXIT_TOUR_MS : this.soundOn ? EXIT_SOUND_MS : EXIT_PLAIN_MS;
+            window.setTimeout(() => window.location.assign(url.href), hold);
         },
 
         resetLeaving() {
-            stageElement()?.classList.remove('is-leaving');
+            this.leaving = false;
+            const stage = stageElement();
+            stage?.classList.remove('is-leaving');
+            stage?.querySelector('[data-stage-tour]')?.classList.remove('is-visible');
         },
     };
 }
@@ -426,81 +241,6 @@ export function sceneImage() {
             const image = this.$refs.image;
             if (image && image.complete && image.naturalWidth === 0) {
                 this.failed = true;
-            }
-        },
-    };
-}
-
-/**
- * Sign-in showcase: the character greets (typed once), then the mock command
- * bar cycles through the real example prompts of the office rooms while the
- * accent "thinks" between them. Pure decoration (aria-hidden); nothing is sent.
- */
-export function loginDemo(prompts = [], greeting = '') {
-    return {
-        shown: prompts[0] ?? '',
-        said: greeting,
-        typing: false,
-        typingGreeting: false,
-        busy: false,
-        stopped: false,
-        timer: null,
-
-        init() {
-            if (prefersReducedMotion()) {
-                return;
-            }
-            this.run(prompts.filter((prompt) => typeof prompt === 'string' && prompt !== ''));
-        },
-
-        destroy() {
-            this.stopped = true;
-            window.clearTimeout(this.timer);
-        },
-
-        pause(ms) {
-            return new Promise((resolve) => {
-                this.timer = window.setTimeout(resolve, ms);
-            });
-        },
-
-        async run(list) {
-            const letters = Array.from(greeting);
-            this.said = '';
-            this.typingGreeting = true;
-            for (let count = 1; count <= letters.length && !this.stopped; count += 1) {
-                this.said = letters.slice(0, count).join('');
-                await this.pause(24);
-            }
-            this.typingGreeting = false;
-
-            if (list.length === 0) {
-                return;
-            }
-
-            let index = 0;
-            while (!this.stopped) {
-                const characters = Array.from(list[index % list.length]);
-
-                this.shown = '';
-                this.typing = true;
-                for (let count = 1; count <= characters.length && !this.stopped; count += 1) {
-                    this.shown = characters.slice(0, count).join('');
-                    await this.pause(42);
-                }
-                this.typing = false;
-
-                this.busy = true;
-                await this.pause(1900);
-                this.busy = false;
-                await this.pause(500);
-
-                while (this.shown.length > 0 && !this.stopped) {
-                    this.shown = Array.from(this.shown).slice(0, -1).join('');
-                    await this.pause(12);
-                }
-                await this.pause(350);
-                index += 1;
             }
         },
     };
