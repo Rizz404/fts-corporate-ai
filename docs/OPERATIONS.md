@@ -28,6 +28,29 @@ Hostname/domain dan sertifikat TLS, server Linux dengan PHP 8.4 (FPM + CLI) dan 
 7. Ganti symlink `current`, reload PHP-FPM (opcache `validate_timestamps=0`), lalu `php artisan queue:restart` bila worker dipakai.
 8. Periksa `/up` (200) dan `/api/v1/admin/readiness` sebagai admin, lalu `/admin/operations`.
 
+## 2a. Setup di Plesk (Laravel Toolkit)
+
+Alternatif bagian 2 untuk server Plesk (subdomain, SSL Let's Encrypt, auto-deploy dari GitHub). Template `deploy/nginx.conf.example`, `deploy/supervisor.conf.example`, dan struktur `releases/current` **tidak dipakai** di Plesk; `deploy/env.production.example` tetap dipakai sebagai dasar `.env`. Langkah server mengikuti panduan deploy internal; ringkasan yang khusus aplikasi ini:
+
+- **Runtime:** PHP 8.4 (`plesk-php84-fpm`) dan Node.js 24.21.0 untuk build Vite. Database PostgreSQL 13.23 di `127.0.0.1:5432`, dengan database dan user khusus aplikasi ini.
+- **Document root:** `<folder aplikasi>/public`. Jangan menjalankan `artisan`, `composer`, atau `npm` sebagai root; gunakan `runuser -u <user-subscription> -- ...`.
+- **Batas waktu (giliran AI 60 dtk, browser menunggu 70 dtk):** per domain set `memory_limit=256M` dan `max_execution_time=75` (`plesk bin site --update-php-settings`), serta `ProxyTimeout 80` di `/var/www/vhosts/system/<domain>/conf/vhost.conf` lalu `plesk sbin httpdmng --reconfigure-domain <domain>`. Tanpa ini, chat yang lama terpotong di 30 atau 60 detik. Jangan menyalin `opcache.validate_timestamps = 0`: Toolkit tidak me-reload PHP-FPM, sehingga kode baru tidak terbaca. Bila `config/assistant.php` mengubah anggaran waktu, sesuaikan angka ini.
+- **`.env`:** bangun dari `deploy/env.production.example` dengan skrip, pertahankan `APP_KEY` yang dibuat Toolkit, dan isi `TRUSTED_PROXIES` dengan daftar resmi Cloudflare (`https://www.cloudflare.com/ips-v4` dan `ips-v6`, dipisah koma; tanpa `*`). Isi `DB_*` dan `LOCAL_LLM_*`; tentukan SMTP bila email dibutuhkan (`MAIL_MAILER=log` tidak mengirim email). Rahasia hanya di `.env` dan direktori rahasia server, tidak di repo atau output.
+- **Deployment script (additional actions)** dengan langkah bawaan Toolkit (fetch, deploy, Composer, npm install) tetap aktif:
+
+  ```bash
+  set -e
+  export PATH=/opt/plesk/node/24/bin:$PATH
+  npm run build
+  /opt/plesk/php/8.4/bin/php artisan migrate --force --no-interaction
+  /opt/plesk/php/8.4/bin/php artisan optimize
+  ```
+
+  Jangan memasukkan tes, lint, audit, seeder, `corporate:create-admin`, atau `key:generate` ke script ini.
+- **Setelah deploy pertama** (sekali, sebagai user aplikasi): `db:seed --class='Database\Seeders\ReferenceSeeder' --force`, lalu `corporate:create-admin` (password lewat prompt). Jangan menjalankan seeder demo atau `corporate:demo-accounts`.
+- **Scheduler:** aktifkan di Laravel Toolkit (`schedule:run` tiap menit); `corporate:recover-turns` dan `corporate:purge-data` harus muncul di daftar jadwal. Queue worker tidak diperlukan (`QUEUE_WORKER_REQUIRED=false`).
+- **Verifikasi operasional:** `/up` mengembalikan 200, `migrate:status` bersih, `public/build/manifest.json` ada, lalu `/api/v1/admin/readiness` sebagai admin.
+
 ## 3. Scheduler dan worker
 
 Cron (user aplikasi):

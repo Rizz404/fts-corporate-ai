@@ -1,6 +1,11 @@
 ; FTS Corporate AI — PHP 8.4 production overrides (PLAN_08).
 ; Install as e.g. /etc/php/8.4/fpm/conf.d/99-corporate-ai.ini and the same
 ; for the CLI (scheduler/worker).
+;
+; Plesk: do NOT copy this file. Set only memory_limit=256M and
+; max_execution_time=75 per domain (see docs/OPERATIONS.md, "Plesk"). Keep
+; Plesk's default opcache settings: Laravel Toolkit does not reload PHP-FPM
+; after a deploy, so opcache.validate_timestamps=0 would serve stale code.
 
 memory_limit = 256M
 ; Longer than the 60 s AI deadline, shorter than nginx fastcgi_read_timeout 80 s.
@@ -23,7 +28,7 @@ session.use_strict_mode = 1
 opcache.enable = 1
 opcache.memory_consumption = 192
 opcache.max_accelerated_files = 20000
-; Release directories change per deploy; reload PHP-FPM after switching.
+; VPS with release directories only: reload PHP-FPM after switching releases.
 opcache.validate_timestamps = 0
 
 date.timezone = UTC
