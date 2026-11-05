@@ -80,6 +80,24 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Trusted proxies
+    |--------------------------------------------------------------------------
+    |
+    | Comma-separated IPs/CIDRs of reverse proxies (e.g. the Cloudflare
+    | ranges) whose X-Forwarded-* headers are trusted, so request IPs and
+    | rate limits are per client. Empty (default) trusts none; never "*".
+    | Applied in AppServiceProvider::boot() because config is not loaded yet
+    | while bootstrap/app.php runs.
+    |
+    */
+
+    'trusted_proxies' => array_values(array_filter(array_map(
+        'trim',
+        explode(',', (string) env('TRUSTED_PROXIES', '')),
+    ))),
+
+    /*
+    |--------------------------------------------------------------------------
     | Operations (Plan 8)
     |--------------------------------------------------------------------------
     |

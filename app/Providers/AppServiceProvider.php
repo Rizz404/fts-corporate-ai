@@ -13,6 +13,7 @@ use App\Modules\Identity\Presenters\AdminNavigation;
 use App\Modules\Operations\Support\Heartbeat;
 use App\Modules\Support\Support\TicketAccess;
 use Illuminate\Cache\RateLimiting\Limit;
+use Illuminate\Http\Middleware\TrustProxies;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Gate;
@@ -40,6 +41,11 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        // Behind Cloudflare/another proxy: trust only the configured ranges.
+        if (config('corporate.trusted_proxies', []) !== []) {
+            TrustProxies::at(config('corporate.trusted_proxies'));
+        }
+
         // Entry to the /admin area (admin, editor, or staff). Each page still
         // authorizes its own resource through a Policy.
         Gate::define('admin.access', fn (User $user) => app(CurrentActor::class)->for($user)->canAccessAdminArea());
