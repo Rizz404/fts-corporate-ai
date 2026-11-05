@@ -1,0 +1,118 @@
+/*
+ * The room board along the bottom: one card per office room. It starts right
+ * of the assistant so it never covers her, and the active room is filled.
+ */
+
+.stage-menu {
+    position: absolute;
+    z-index: 4;
+    left: clamp(300px, 34%, 560px);
+    right: var(--gutter);
+    bottom: var(--gutter);
+    height: var(--board-h);
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-rows: auto minmax(0, 1fr);
+    gap: 10px 16px;
+    padding: 16px 18px 18px;
+    border-radius: var(--stage-radius);
+    background: color-mix(in srgb, var(--paper) 95%, transparent);
+    box-shadow: var(--stage-shadow);
+    backdrop-filter: blur(14px);
+    color: var(--ink);
+    transition: right 0.38s var(--ease-cine), opacity 0.3s ease, visibility 0.3s;
+}
+
+.stage-menu > .stage-eyebrow {
+    grid-column: 1;
+    grid-row: 1;
+    align-self: center;
+}
+
+.stage-menu-footer {
+    grid-column: 2;
+    grid-row: 1;
+    align-self: center;
+    font-size: 10px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--ink-faint);
+}
+
+.stage-navigation {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 10px;
+    min-height: 0;
+}
+
+.stage-navigation > * {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-width: 0;
+    padding: 8px 6px;
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    background: var(--paper-soft);
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1.25;
+    text-align: center;
+    transition: transform 0.2s var(--ease-cine), background 0.2s, border-color 0.2s, color 0.2s;
+}
+
+.stage-navigation > a:hover {
+    transform: translateY(-3px);
+    border-color: var(--accent);
+    background: var(--accent-soft);
+}
+
+.stage-navigation > [aria-current] {
+    border-color: var(--accent);
+    background: var(--accent);
+    color: var(--color-on-primary);
+}
+
+.stage-navigation > [aria-disabled] {
+    cursor: not-allowed;
+    opacity: 0.5;
+}
+
+.nav-icon {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    background: var(--paper);
+    color: var(--accent);
+    transition: background 0.2s, color 0.2s;
+}
+
+.stage-navigation > a:hover .nav-icon {
+    background: var(--accent);
+    color: var(--color-on-primary);
+}
+
+.stage-navigation > [aria-current] .nav-icon {
+    background: color-mix(in srgb, var(--paper) 22%, transparent);
+    color: var(--color-on-primary);
+}
+
+/* While the user is chatting, the board makes room for the drawer. */
+.ws.is-copilot-open .stage-menu {
+    right: calc(var(--drawer) + var(--gutter) * 2);
+}
+
+/* On the reception it would shrink to nothing, so it steps aside instead. */
+.ws.is-copilot-open[data-scene='reception'] .stage-menu {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+}

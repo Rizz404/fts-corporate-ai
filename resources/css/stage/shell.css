@@ -1,0 +1,182 @@
+/* The scene, the assistant, the arrival and the walk to the next room. */
+
+.stage-image {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center 40%;
+    filter: brightness(1.04) saturate(1.04);
+    transform-origin: 40% 40%;
+    transition: transform 1s cubic-bezier(0.2, 0.7, 0.2, 1), filter 1s ease;
+    animation: stage-settle 1s var(--ease-cine) backwards;
+    z-index: -2;
+}
+
+/* A soft wash lifts the scene art under the board and the header. */
+.stage-shade {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background:
+        linear-gradient(0deg, color-mix(in srgb, var(--paper) 52%, transparent) 0, color-mix(in srgb, var(--paper) 12%, transparent) 26%, transparent 44%),
+        linear-gradient(180deg, color-mix(in srgb, var(--color-secondary) 14%, transparent), transparent 22%);
+}
+
+/* She stands bottom-left and is cut flat at the bottom edge. */
+.stage-character {
+    position: absolute;
+    z-index: 0;
+    bottom: 0;
+    left: 1%;
+    height: min(78%, 860px);
+    width: auto;
+    max-width: 36%;
+    object-fit: contain;
+    object-position: bottom left;
+    pointer-events: none;
+    animation: character-arrive 0.6s var(--ease-cine) 0.08s backwards;
+}
+
+.ws.is-busy .stage-image {
+    filter: brightness(1.08) saturate(1.1);
+}
+
+.ws-inner.is-speaking .stage-character {
+    animation: character-arrive 0.6s var(--ease-cine) 0.08s backwards, narrator-nod 1.6s ease-in-out 0.7s infinite;
+    transform-origin: 50% 100%;
+}
+
+/* What the assistant says while she walks the user to the next room. */
+.stage-tour {
+    position: absolute;
+    z-index: 20;
+    left: 50%;
+    bottom: calc(var(--board-h) + var(--gutter) + 28px);
+    width: max-content;
+    max-width: min(720px, calc(100% - 48px));
+    padding: 14px 28px;
+    border-radius: 999px;
+    background: var(--paper);
+    box-shadow: var(--stage-shadow);
+    color: var(--ink);
+    font: italic clamp(17px, 1.8vw, 24px) / 1.4 var(--font-display);
+    text-align: center;
+    opacity: 0;
+    pointer-events: none;
+    translate: -50% 0;
+}
+
+.stage-tour:empty {
+    display: none;
+}
+
+.stage-tour.is-visible {
+    animation: tour-rise 0.4s var(--ease-cine) both;
+}
+
+.stage-loader {
+    position: absolute;
+    inset: 0;
+    z-index: 30;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 18px;
+    background: var(--paper-deep);
+    color: var(--accent-deep);
+    font-size: 14px;
+    letter-spacing: 0.04em;
+    opacity: 0;
+    pointer-events: none;
+    animation: loader-in 0.25s ease 0.3s forwards, loader-out 0.45s ease 2.6s forwards;
+}
+
+.stage-loader.is-ready {
+    opacity: 0;
+    visibility: hidden;
+    animation: none;
+    transition: opacity 0.3s ease;
+}
+
+.stage-monogram {
+    display: grid;
+    place-items: center;
+    width: 52px;
+    height: 52px;
+    border-radius: 50%;
+    background: var(--accent);
+    color: var(--color-on-primary);
+}
+
+/* Leaving: the camera moves in while everything else fades. officeStage holds
+   navigation for 320/560/820 ms; keep these durations at or below that. */
+.stage.is-leaving .stage-image {
+    transform: scale(1.09);
+    filter: brightness(0.9);
+    transition: transform 0.8s var(--ease-cine), filter 0.6s ease;
+    animation: none;
+}
+
+.stage.is-leaving .stage-character {
+    opacity: 0;
+    transform: translateY(8px) scale(0.985);
+    transition: opacity 0.28s ease, transform 0.4s var(--ease-cine);
+    animation: none;
+}
+
+.stage.is-leaving .ws-inner > :not(.stage-image, .stage-shade, .stage-loader, .stage-tour, .stage-character),
+.stage.is-leaving > .ws-copilot {
+    opacity: 0;
+    animation: none;
+    transition: opacity 0.22s ease;
+}
+
+/* `backwards`, not `both`: once they have arrived the resting styles must win again. */
+.stage-menu,
+.stage-welcome,
+.stage-content,
+.opening-panel {
+    animation: stage-rise 0.5s var(--ease-cine) 0.12s backwards;
+}
+
+.chat-launcher {
+    animation: stage-fade 0.5s ease 0.25s backwards;
+}
+
+.stage-navigation > * {
+    animation: stage-rise 0.45s var(--ease-cine) backwards;
+    animation-delay: calc(0.2s + var(--i, 0) * 45ms);
+}
+
+.stage-navigation > :nth-child(1) { --i: 0; }
+.stage-navigation > :nth-child(2) { --i: 1; }
+.stage-navigation > :nth-child(3) { --i: 2; }
+.stage-navigation > :nth-child(4) { --i: 3; }
+.stage-navigation > :nth-child(n + 5) { --i: 4; }
+
+@media (prefers-reduced-motion: reduce) {
+    .stage-image,
+    .stage-character,
+    .stage-loader,
+    .stage-menu,
+    .stage-welcome,
+    .stage-content,
+    .opening-panel,
+    .chat-launcher,
+    .stage-navigation > * {
+        animation: none;
+    }
+
+    .stage-image,
+    .stage.is-leaving .stage-image {
+        transition: none;
+    }
+
+    .stage-tour.is-visible {
+        animation: none;
+        opacity: 1;
+    }
+}

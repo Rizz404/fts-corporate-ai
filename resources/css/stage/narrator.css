@@ -1,0 +1,152 @@
+/*
+ * The AI assistant introducing a scene: a typed line with a speaking avatar. On
+ * the reception it sits inside the speech card; in a room it heads the panel.
+ */
+
+.narrator {
+    display: flex;
+    align-items: flex-start;
+    gap: 16px;
+    padding: 16px 18px;
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    background: var(--paper);
+}
+
+.narrator-avatar {
+    position: relative;
+    display: grid;
+    flex-shrink: 0;
+    place-items: center;
+    width: 64px;
+    height: 64px;
+    border: 2px solid var(--line-strong);
+    border-radius: 50%;
+    background-color: var(--accent-soft);
+    color: var(--accent);
+}
+
+.narrator-avatar img {
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    object-fit: cover;
+    object-position: top;
+}
+
+.narrator-avatar::after {
+    content: '';
+    position: absolute;
+    inset: -7px;
+    border: 2px solid var(--accent);
+    border-radius: 50%;
+    opacity: 0;
+}
+
+.narrator.is-speaking .narrator-avatar {
+    animation: narrator-nod 1.6s ease-in-out infinite;
+}
+
+.narrator.is-speaking .narrator-avatar::after {
+    animation: narrator-ring 1.4s ease-out infinite;
+}
+
+.narrator-bubble {
+    min-width: 0;
+    flex: 1;
+}
+
+/* On the reception she is already on screen, so the card needs no avatar. */
+.narrator-on-stage {
+    margin: 14px 0 0;
+    padding: 0;
+    border: 0;
+    background: none;
+}
+
+.narrator-on-stage .narrator-avatar {
+    display: none;
+}
+
+.narrator-name {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    color: var(--accent-deep);
+}
+
+.narrator-wave {
+    display: inline-flex;
+    height: 14px;
+    align-items: center;
+    gap: 2px;
+}
+
+.narrator-wave i {
+    display: block;
+    width: 3px;
+    height: 4px;
+    border-radius: 2px;
+    background: var(--accent);
+    opacity: 0.5;
+    transition: height 0.2s;
+}
+
+.narrator.is-speaking .narrator-wave i {
+    opacity: 1;
+    height: 14px;
+    animation: narrator-wave 0.55s ease-in-out infinite alternate;
+}
+
+.narrator.is-speaking .narrator-wave i:nth-child(2n) { animation-delay: 0.15s; }
+.narrator.is-speaking .narrator-wave i:nth-child(3) { animation-delay: 0.3s; }
+
+.narrator-text {
+    min-height: 3.4em;
+    margin-top: 6px;
+    font-size: 14.5px;
+    line-height: 1.7;
+    color: var(--ink-soft);
+}
+
+.narrator-actions {
+    display: flex;
+    gap: 14px;
+    margin-top: 8px;
+}
+
+.narrator-actions button {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--accent-deep);
+    text-decoration: underline;
+    cursor: pointer;
+}
+
+.narrator-actions button[hidden] {
+    display: none;
+}
+
+@media (max-width: 599px) {
+    .narrator {
+        gap: 12px;
+        padding: 14px;
+    }
+
+    .narrator-avatar {
+        width: 48px;
+        height: 48px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .narrator.is-speaking .narrator-avatar,
+    .narrator.is-speaking .narrator-avatar::after,
+    .narrator.is-speaking .narrator-wave i,
+    .ws-inner.is-speaking .stage-character {
+        animation: none;
+    }
+}

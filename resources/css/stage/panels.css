@@ -1,0 +1,76 @@
+/*
+ * Content panel: a paper card on the right, between the header and the board.
+ * The assistant stays in view on the left; a panel never reaches past 58% of
+ * the screen. It scrolls inside, the stage itself never does.
+ */
+
+.stage-content {
+    --panel-w: 820px;
+
+    position: absolute;
+    z-index: 3;
+    right: var(--gutter);
+    top: var(--header);
+    bottom: var(--panel-bottom);
+    width: min(var(--panel-w), 58vw);
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: 24px 28px 28px;
+    border-radius: var(--stage-radius);
+    background: var(--paper-soft);
+    color: var(--ink);
+    box-shadow: var(--stage-shadow);
+    transition: right 0.38s var(--ease-cine), width 0.38s var(--ease-cine);
+}
+
+.stage-content:focus {
+    outline: none;
+}
+
+.stage-content > * {
+    flex-shrink: 0;
+}
+
+/* Beside the open drawer, a panel narrows instead of sliding under it. */
+.ws.is-copilot-open .stage-content {
+    right: calc(var(--drawer) + var(--gutter) * 2);
+    width: min(var(--panel-w), calc(100vw - var(--drawer) - 30vw - var(--gutter) * 3));
+}
+
+.stage-content-head h1 {
+    margin-top: 6px;
+    font: 600 clamp(26px, 2.6vw, 36px) / 1.12 var(--font-display);
+    letter-spacing: -0.01em;
+}
+
+.stage-content-body {
+    display: grid;
+    gap: 16px;
+}
+
+/* In a room the narrator is a card at the top of the panel. */
+.narrator-inline {
+    box-shadow: var(--stage-shadow-soft);
+}
+
+.narrator-inline .narrator-text {
+    min-height: 0;
+}
+
+/* The same topics are one tap away in the chat drawer; keep the panel for the page. */
+.narrator-inline .prompts {
+    display: none;
+}
+
+/* Too narrow to show a panel beside the drawer: the drawer takes the stage. */
+@media (max-width: 1239px) {
+    .ws.is-copilot-open .stage-content,
+    .ws.is-copilot-open .stage-menu {
+        opacity: 0;
+        visibility: hidden;
+        pointer-events: none;
+    }
+}

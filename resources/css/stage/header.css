@@ -1,0 +1,84 @@
+/* The floating bar: the office on the left, sound, language and account on the right. */
+
+.stage-header {
+    position: absolute;
+    inset: 0 0 auto;
+    z-index: 5;
+    display: flex;
+    height: var(--header);
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 0 var(--gutter);
+    pointer-events: none;
+}
+
+.stage-header > * {
+    pointer-events: auto;
+}
+
+.stage-header > :first-child {
+    padding: 7px 22px 7px 7px;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--paper) 92%, transparent);
+    box-shadow: var(--stage-shadow-soft);
+    backdrop-filter: blur(14px);
+    color: var(--ink);
+}
+
+.stage-tools {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.stage-lang ul {
+    padding: 4px;
+    border: 0;
+    background: color-mix(in srgb, var(--paper) 92%, transparent);
+    box-shadow: var(--stage-shadow-soft);
+    backdrop-filter: blur(14px);
+}
+
+/* Bell and account menu sit in a paper capsule like the other tools. */
+.stage-pill {
+    display: inline-flex;
+    align-items: center;
+    padding: 3px;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--paper) 92%, transparent);
+    box-shadow: var(--stage-shadow-soft);
+    backdrop-filter: blur(14px);
+}
+
+.sound-toggle {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background: color-mix(in srgb, var(--paper) 92%, transparent);
+    box-shadow: var(--stage-shadow-soft);
+    backdrop-filter: blur(14px);
+    color: var(--ink);
+    cursor: pointer;
+    transition: background 0.2s;
+}
+
+.sound-toggle:hover {
+    background: var(--paper);
+}
+
+.sound-toggle[aria-pressed='false'] {
+    color: var(--ink-faint);
+}
+
+.ws-flash {
+    position: absolute;
+    top: calc(var(--header) + 8px);
+    left: 50%;
+    z-index: 25;
+    width: min(560px, calc(100% - 24px));
+    translate: -50% 0;
+    animation: drop-in 0.5s var(--ease-cine) backwards;
+}

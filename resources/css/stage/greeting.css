@@ -1,0 +1,39 @@
+/* The speech card above the assistant on the reception: brand, greeting and topics. */
+
+.stage-welcome {
+    position: absolute;
+    z-index: 2;
+    left: max(380px, 28vw);
+    top: calc(var(--header) + 12px);
+    width: min(500px, 36vw);
+    padding: 24px 28px 26px;
+    /* The squared corner is the tail: it points down to her. */
+    border-radius: var(--stage-radius) var(--stage-radius) var(--stage-radius) 6px;
+    background: color-mix(in srgb, var(--paper) 95%, transparent);
+    box-shadow: var(--stage-shadow);
+    backdrop-filter: blur(14px);
+    color: var(--ink);
+}
+
+.stage-welcome:focus {
+    outline: none;
+}
+
+.stage-welcome h1 {
+    margin-top: 10px;
+    font: 600 clamp(30px, 3vw, 46px) / 1.08 var(--font-display);
+    letter-spacing: -0.02em;
+}
+
+.stage-welcome h1 em {
+    font-weight: 400;
+    font-style: normal;
+    color: var(--accent);
+}
+
+.stage-welcome-tagline {
+    margin-top: 12px;
+    font-size: 14px;
+    line-height: 1.6;
+    color: var(--ink-soft);
+}

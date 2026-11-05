@@ -1,0 +1,128 @@
+/*
+ * The AI chat: a pill on the assistant's side opens a drawer on the right.
+ * `.ws.is-copilot-open` (toggled by the userShell Alpine scope) is the only
+ * switch; the drawer stays a child of `.ws` so the stage can react to it.
+ */
+
+.chat-launcher {
+    position: absolute;
+    z-index: 6;
+    left: clamp(24px, 7vw, 150px);
+    bottom: var(--gutter);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    width: 260px;
+    height: 54px;
+    border: 1px solid var(--line-strong);
+    border-radius: 999px;
+    background: var(--paper);
+    color: var(--ink);
+    box-shadow: var(--stage-shadow);
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: opacity 0.22s ease, transform 0.32s var(--ease-cine), box-shadow 0.2s ease, visibility 0.22s;
+}
+
+.chat-launcher:hover {
+    transform: translateY(-3px);
+}
+
+.chat-launcher .kbd {
+    display: inline-block;
+}
+
+.ws.is-copilot-open .chat-launcher {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transform: translateY(10px) scale(0.96);
+}
+
+.chat-launcher-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--leaf);
+    box-shadow: 0 0 0 5px color-mix(in srgb, var(--leaf) 18%, transparent);
+}
+
+.ws-copilot {
+    position: absolute;
+    z-index: 7;
+    right: var(--gutter);
+    top: var(--header);
+    bottom: var(--gutter);
+    width: var(--drawer);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    border-radius: var(--stage-radius);
+    background: var(--paper);
+    color: var(--ink);
+    box-shadow: var(--stage-shadow);
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transform: translateX(32px);
+    transition: opacity 0.28s ease, transform 0.38s var(--ease-cine), visibility 0.28s;
+}
+
+.ws.is-copilot-open .ws-copilot {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+    transform: none;
+}
+
+.ws-copilot-inner {
+    display: flex;
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+    flex-direction: column;
+}
+
+.copilot-head {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 14px 16px 14px 18px;
+    border-bottom: 1px solid var(--line);
+    background:
+        radial-gradient(120% 140% at 0% 0%, color-mix(in srgb, var(--color-iris) 22%, transparent), transparent 60%),
+        radial-gradient(100% 140% at 100% 0%, color-mix(in srgb, var(--color-mint) 20%, transparent), transparent 60%),
+        var(--paper);
+}
+
+.copilot-avatar {
+    position: relative;
+    display: grid;
+    width: 42px;
+    height: 42px;
+    flex: none;
+    place-items: center;
+    border-radius: 50%;
+    background-color: var(--paper-deep);
+    color: var(--accent);
+}
+
+.copilot-avatar img {
+    width: 100%;
+    height: 100%;
+    border: 2px solid var(--paper);
+    border-radius: 50%;
+    box-shadow: 0 0 0 2px var(--accent);
+    object-fit: cover;
+    object-position: top;
+}
+
+.copilot-avatar .status-dot {
+    position: absolute;
+    right: -1px;
+    bottom: -1px;
+    border: 2px solid var(--paper);
+    box-sizing: content-box;
+}
