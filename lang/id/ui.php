@@ -311,6 +311,18 @@ return [
             'next' => 'Slide berikutnya',
             'ask_label' => 'Tanya AI',
         ],
+        'stage' => [
+            'loading' => 'Menyiapkan kantor…',
+            'explore' => 'Jelajahi ruang',
+            'close_panel' => 'Kembali ke resepsionis',
+            'walk' => [
+                'reception' => 'Saya antar Anda kembali ke resepsionis…',
+                'knowledge' => 'Mari ke Pusat Pengetahuan…',
+                'hr' => 'Saya antar Anda ke meja HR…',
+                'it' => 'Mari ke IT Helpdesk…',
+                'requests' => 'Kita lihat permintaan Anda…',
+            ],
+        ],
         'narrator_play' => 'Bacakan',
         'narrator_stop' => 'Berhenti membaca',
         'sound_on' => 'Suara aktif',

@@ -311,6 +311,18 @@ return [
             'next' => '次のスライド',
             'ask_label' => 'AIに質問',
         ],
+        'stage' => [
+            'loading' => 'オフィスを準備しています…',
+            'explore' => '部屋を見てまわる',
+            'close_panel' => '受付に戻る',
+            'walk' => [
+                'reception' => '受付にご案内します…',
+                'knowledge' => 'ナレッジセンターへ行きましょう…',
+                'hr' => '人事デスクにご案内します…',
+                'it' => 'ITヘルプデスクへ向かいます…',
+                'requests' => 'お客様の申請を確認しましょう…',
+            ],
+        ],
         'narrator_play' => '読み上げる',
         'narrator_stop' => '読み上げを停止',
         'sound_on' => 'サウンド オン',

@@ -311,6 +311,18 @@ return [
             'next' => 'Next slide',
             'ask_label' => 'Ask AI',
         ],
+        'stage' => [
+            'loading' => 'Getting the office ready…',
+            'explore' => 'Explore the rooms',
+            'close_panel' => 'Back to reception',
+            'walk' => [
+                'reception' => 'Let me walk you back to reception…',
+                'knowledge' => 'Off to the Knowledge Center…',
+                'hr' => 'Let me take you to the HR desk…',
+                'it' => 'Heading to the IT Helpdesk…',
+                'requests' => 'Let us look at your requests…',
+            ],
+        ],
         'narrator_play' => 'Read aloud',
         'narrator_stop' => 'Stop reading',
         'sound_on' => 'Sound on',
