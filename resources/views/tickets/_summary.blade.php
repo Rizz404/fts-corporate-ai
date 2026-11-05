@@ -11,7 +11,7 @@
     </div>
     <h2 class="mt-2 text-page-title font-semibold break-words text-text">{{ $ticket->subject }}</h2>
 
-    <dl class="mt-3 grid gap-3 text-body sm:grid-cols-2 lg:grid-cols-4">
+    <div class="mt-3 @container"><dl class="grid gap-3 text-body @md:grid-cols-2 @3xl:grid-cols-4">
         <div><dt class="text-caption text-muted">{{ __('ui.tickets.fields.team') }}</dt><dd class="font-medium">{{ __('ui.teams.'.$team) }}</dd></div>
         <div><dt class="text-caption text-muted">{{ __('ui.tickets.fields.category') }}</dt><dd class="font-medium">{{ \App\Modules\Support\Enums\TicketCategory::label($team, $ticket->category) }}</dd></div>
         <div><dt class="text-caption text-muted">{{ __('ui.tickets.fields.assignee') }}</dt><dd class="font-medium">{{ $ticket->assignee?->name ?? __('ui.tickets.unassigned') }}</dd></div>
@@ -19,7 +19,7 @@
         @if ($staff)
             <div><dt class="text-caption text-muted">{{ __('ui.tickets.fields.requester') }}</dt><dd class="font-medium break-all">{{ $ticket->requester?->name }} · {{ $ticket->requester?->email }}</dd></div>
         @endif
-    </dl>
+    </dl></div>
 
     <div class="mt-4 border-t border-border pt-4">
         <p class="text-caption text-muted">{{ __('ui.tickets.fields.description') }}</p>

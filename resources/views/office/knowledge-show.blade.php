@@ -6,7 +6,7 @@
         </x-ui.link-button>
     </div>
 
-    <article class="rounded-card border border-border bg-surface p-4 shadow-card md:p-6" lang="{{ $translation?->locale }}">
+    <article class="rounded-card border border-border bg-surface p-4 shadow-card @xl:p-6" lang="{{ $translation?->locale }}">
         <div class="flex flex-wrap items-center gap-2">
             <x-ui.badge tone="info">{{ $revision->category->label() }}</x-ui.badge>
             <x-ui.badge>{{ __('ui.knowledge.version', ['version' => $revision->version]) }}</x-ui.badge>

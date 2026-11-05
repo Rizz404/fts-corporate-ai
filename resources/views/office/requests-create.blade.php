@@ -18,7 +18,7 @@
 @endphp
 
 <x-office-stage :scene="$scene" :admin-href="$adminHref">
-    <x-ui.card :title="__('ui.tickets.wizard.title')" x-data="ticketWizard(@js($wizardConfig))">
+    <x-ui.card :title="__('ui.tickets.wizard.title')" :x-data="'ticketWizard('.\Illuminate\Support\Js::from($wizardConfig).')'">
         <ol class="mb-6 flex flex-wrap gap-2 text-caption" aria-label="{{ __('ui.tickets.wizard.steps') }}">
             @foreach ([1 => 'step_team', 2 => 'step_details', 3 => 'step_review'] as $number => $key)
                 <li
@@ -38,7 +38,7 @@
         <div x-show="step === 1" class="space-y-4">
             <fieldset>
                 <legend class="text-body font-medium text-text">{{ __('ui.tickets.fields.team') }}</legend>
-                <div class="mt-2 grid gap-3 sm:grid-cols-2">
+                <div class="mt-2 grid gap-3 @md:grid-cols-2">
                     @foreach ($teams as $code => $label)
                         <button
                             type="button"

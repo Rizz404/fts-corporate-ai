@@ -1,6 +1,6 @@
 <x-office-stage :scene="$scene" :admin-href="$adminHref">
     <x-ui.card :title="__('ui.knowledge.search_title')">
-        <form method="GET" action="{{ route('office.knowledge') }}" role="search" class="grid gap-3 md:grid-cols-[1fr_12rem_auto] md:items-end">
+        <form method="GET" action="{{ route('office.knowledge') }}" role="search" class="grid gap-3 @xl:grid-cols-[1fr_12rem_auto] @xl:items-end">
             <x-ui.field name="q" id="knowledge-q" :label="__('ui.search')">
                 <x-ui.input name="q" id="knowledge-q" type="search" :value="$query" maxlength="500" :placeholder="__('ui.knowledge.search_placeholder')" />
             </x-ui.field>
