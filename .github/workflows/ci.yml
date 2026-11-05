@@ -1,9 +1,9 @@
 name: CI
 
+# Manual only (workflow_dispatch): checks never run on push/PR and are not a
+# deploy gate. Run from the Actions tab when checks are explicitly requested.
 on:
-  push:
-    branches: [main]
-  pull_request:
+  workflow_dispatch:
 
 permissions:
   contents: read

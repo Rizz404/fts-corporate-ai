@@ -123,7 +123,7 @@ Tanpa provider (atau `ASSISTANT_ENABLED=false`), chat tetap tampil dan memberi f
 
 ### Pengujian
 
-Salin `.env.testing.example` menjadi `.env.testing`, isi `DB_PASSWORD`, dan buat role `corporate_ai` serta database `corporate_ai_test` di PostgreSQL 17. Lalu `composer test`. Tes konkurensi (`--group=postgres`) hanya berjalan di PostgreSQL. Iterasi cepat tanpa PostgreSQL: `DB_CONNECTION=sqlite DB_DATABASE=:memory: php artisan test` (bukan pengganti run PostgreSQL). CI ada di `.github/workflows/ci.yml`.
+Salin `.env.testing.example` menjadi `.env.testing`, isi `DB_PASSWORD`, dan buat role `corporate_ai` serta database `corporate_ai_test` di PostgreSQL 17. Lalu `composer test`. Tes konkurensi (`--group=postgres`) hanya berjalan di PostgreSQL. Iterasi cepat tanpa PostgreSQL: `DB_CONNECTION=sqlite DB_DATABASE=:memory: php artisan test` (bukan pengganti run PostgreSQL). CI ada di `.github/workflows/ci.yml` dan hanya dijalankan manual (`workflow_dispatch`), tidak pada push/PR.
 
 ### Operasional dan rilis
 
