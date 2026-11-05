@@ -38,7 +38,7 @@ Setiap halaman memakai tepat satu layout teratas. Semua layout menyusun `x-layou
 ```
 
 - **Admin:** sidebar 16rem pada ≥1024px; di bawahnya menjadi drawer (`role="dialog"`, `x-trap.inert.noscroll`, Escape/klik luar menutup, fokus kembali ke tombol menu). Nama layout tidak menentukan role; item menu dikirim server.
-- **User:** presenter AI ([UI_FOUNDATION §7](UI_FOUNDATION.md)): slide sorter di kiri (tab bar bawah di mobile), top bar dengan command pill, konten (deck di reception, kanvas di ruang lain), dan panel copilot dari kanan (layar penuh di mobile; Escape menutup).
+- **User:** panggung layar penuh ([UI_FOUNDATION §7](UI_FOUNDATION.md)): ilustrasi ruang, karakter kiri-bawah, header kapsul, papan lima ruang di bawah, panel isi di kanan (tidak ada di reception), pil "Tanya AI" dan laci chat dari kanan (layar penuh di mobile; Escape menutup).
 - **Guest:** panel tengah dengan brand dan language switch; dipakai login/ganti password.
 - **Halaman admin** menerima `$navItems` otomatis dari view composer (`AppServiceProvider` + `App\Modules\Identity\Presenters\AdminNavigation`) untuk semua view `admin.*`; item disaring berdasarkan kemampuan server.
 
@@ -46,11 +46,11 @@ Setiap halaman memakai tepat satu layout teratas. Semua layout menyusun `x-layou
 
 ### Scene kantor
 
-`x-office-stage` (`resources/views/components/office-stage.blade.php`) adalah satu-satunya cara menyusun halaman `/office/*`. Props: `scene` (`App\Modules\Experience\Data\SceneData` dari `BuildScene`), `adminHref`. Reception menjadi deck presentasi yang dipandu karakter (sambutan, satu slide per ruang, slide "Tanya AI"); ruang lain menjadi kanvas bernomor dengan presenter di sisi kiri dan slot default sebagai isinya. Slot `chat` opsional (Plan5).
+`x-office-stage` (`resources/views/components/office-stage.blade.php`) adalah satu-satunya cara menyusun halaman `/office/*`. Props: `scene` (`App\Modules\Experience\Data\SceneData` dari `BuildScene`), `adminHref`. Reception menampilkan kartu bicara asisten di atas papan ruang; ruang lain menampilkan panel di kanan berisi `x-office-narrator` (avatar, narasi yang diketik, chip topik), judul, dan slot default sebagai isinya. Slot `chat` opsional (Plan5).
 
-- Gambar scene (thumbnail sorter, header kanvas) dan karakter berasal dari `SceneImages` (placeholder acak ber-seed atau file lokal); karakter/avatar punya fallback bila gagal dimuat (`Alpine.data('sceneImage')`); `x-office-character` membingkai karakter dalam arch. Gambar bersifat dekoratif (`alt=""`). Item `SceneData::$menu` membawa `image`.
+- Gambar scene (latar layar penuh) dan karakter berasal dari `SceneImages` (placeholder acak ber-seed atau file lokal); karakter/avatar punya fallback bila gagal dimuat (`Alpine.data('sceneImage')`). Latar bersifat dekoratif (`alt=""`); karakter ber-`alt` nama asisten. Item `SceneData::$menu` membawa `code`, `label`, `href`, `icon`, `image`, `active`.
 - Menu ruang (rail/tab bar) memakai `x-navigation.user-menu` lewat `navItems` dari `SceneData::$menu`.
-- Narrator (Web Speech) dan suara (Web Audio) hanya aktif atas aksi pengguna; transisi keluar 300ms untuk link `/office*`, subtitle yang diketik, dan kendali deck: slide, autoplay, keyboard, swipe, hash `#slide-N` (`Alpine.data('officeStage')`).
+- Narrator (Web Speech) dan suara (Web Audio) hanya aktif atas aksi pengguna; transisi keluar 320/560/820 ms untuk link `/office*` dengan kalimat tur dari `data-tour-line`, dan subtitle yang diketik (`Alpine.data('officeStage')`).
 - Context scene tersedia di `<script type="application/json" id="office-context">`. Context ini bukan identitas; server tetap memverifikasi.
 
 ```blade

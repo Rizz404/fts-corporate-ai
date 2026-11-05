@@ -11,9 +11,9 @@ Template dibuat internal dengan Blade, Tailwind, Alpine, dan Heroicons. Tidak me
 | Blade component | Tanggung jawab dan slot |
 |---|---|
 | x-layouts.base | html/head/body, lang, title, meta CSRF, satu Vite bundle, skip link, toast container; slot utama dan head tambahan |
-| x-layouts.guest | Halaman login: form di kartu, panel showcase (karakter menyapa + prompt nyata dari ruang kantor) di layar lebar, brand + language switch, footer; title, heading, description, slot utama |
+| x-layouts.guest | Halaman login: pembuka kantor, ilustrasi reception layar penuh, karakter di kiri, form di kartu tengah, brand + language switch, footer; title, heading, description, slot utama |
 | x-layouts.admin | Sidebar, mobile drawer, topbar, breadcrumb, judul/actions, main content; title, navigation, breadcrumbs, actions, slot utama |
-| x-layouts.user | Presenter karyawan (bagian 7): slide sorter, top bar dengan command pill "Tanya AI", konten (deck/kanvas), panel copilot; title, mode, accent, scene, sceneLabel, avatar, stage, navigation, topbar, flash, slot utama, chat |
+| x-layouts.user | Panggung karyawan (bagian 7): ilustrasi layar penuh, karakter kiri-bawah, header kapsul, papan ruang di bawah, panel isi di kanan, pil "Tanya AI" dan laci chat; title, scene, sceneLabel, backdrop, character, characterName, avatar, stage, navItems; slot utama, welcome, flash, chat, head |
 
 Semua layout selain base menyusun x-layouts.base. Masing-masing halaman memasang satu layout teratas, sehingga head/Vite/Alpine tidak terduplikasi. Admin dipakai juga editor/staff sesuai menu yang diotorisasi server; nama layout tidak menentukan role.
 
@@ -48,7 +48,7 @@ theme.css mendefinisikan nilai dasar melalui `@theme static` agar seluruh token 
 |---|---|---|
 | primary | #4F46E5 | CTA utama dan pilihan aktif (indigo) |
 | primary-hover | #4338CA | Hover CTA utama |
-| secondary | #0E1220 | Slide sorter, sidebar admin, permukaan gelap (ink) |
+| secondary | #0E1220 | Sidebar admin, permukaan gelap (ink) |
 | secondary-hover | #1A2036 | Hover di permukaan secondary |
 | accent | #0D9488 | Aksen/link bila diperlukan |
 | canvas | #F4F5FA | Latar aplikasi |
@@ -74,7 +74,7 @@ theme.css mendefinisikan nilai dasar melalui `@theme static` agar seluruh token 
 | iris | #818CF8 | Aksen slide, gradient AI (bukan untuk teks) |
 | mint | #2DD4BF | Aksen slide, gradient AI (bukan untuk teks) |
 | coral | #FF8A65 | Aksen slide, gradient AI (bukan untuk teks) |
-| ink-soft | #AEB6D4 | Teks sekunder di atas permukaan ink (sorter, sidebar) |
+| ink-soft | #AEB6D4 | Teks sekunder di atas permukaan ink (sidebar admin) |
 | online | #34D399 | Titik status online asisten |
 
 Nama variable `--color-primary` menghasilkan utility `bg-primary`, `text-primary`, dan seterusnya. Literal tabel hanya ditulis ke theme.css. Contoh consumer: `bg-surface text-text border-border`, `bg-primary hover:bg-primary-hover text-on-primary`, `focus-visible:ring-focus`.
@@ -181,31 +181,30 @@ Jangan melarang arbitrary dimensions atau background image yang sah. Jika static
 
 Gallery review pada375x812,768x1024,1440x900: keyboard/focus, drawer, modal, outside click, Escape, validation errors, contrast body text minimal4.5:1, reduced motion, serta no flash x-cloak. Review ini dilakukan pengguna lewat checklist tiap plan dan diformalkan di Plan8; catat manual review terpisah dari tes backend.
 
-## 7. Presenter AI: deck presentasi, animasi, transisi
+## 7. Presenter AI: panggung layar penuh (komposisi Cafe AI)
 
-Konsep: karakter AI memperkenalkan aplikasi seperti presentasi. Reception adalah deck slide yang dipandu karakter; ruang-ruang kantor adalah slide-slide yang bisa dimasuki. Warna hanya dari token (bagian 2); selector berada di `resources/css/presentation.css` dan dipakai oleh `x-layouts.user` dan `x-layouts.guest`.
+Konsep: satu layar tetap (100dvh, tidak scroll) seperti panggung tamu Cafe AI. Ilustrasi ruang memenuhi layar, karakter AI berdiri di kiri-bawah dan memandu, papan ruang berjalan di bawah, isi halaman berada di panel kertas di kanan, dan chat membuka laci dari kanan. Warna hanya dari token tema indigo (bagian 2): `resources/css/stage/tokens.css` memetakan token panggung (`--paper`, `--ink`, `--accent`, dst.) ke token `theme.css`, sehingga tidak ada literal warna. Selector berada di `resources/css/stage/*.css` (diimpor berurutan oleh `presentation.css`, `responsive.css` terakhir) dan dipakai oleh `x-layouts.user` dan `x-layouts.guest`.
 
-**Karakter:** potret berbingkai lengkung (arch) dengan lingkaran cahaya beraksen, podium bercahaya, dan dua ikon melayang (`x-office-character`). Foto placeholder acak dipotong mengikuti arch; ilustrasi final berlatar transparan berdiri di depan arch dan boleh menembus tepi atasnya (deteksi lewat `data-placeholder`). Karakter bergerak pelan (melayang), "berbicara" saat teks diketik atau suara dibacakan, dan berpindah sisi kiri/kanan antar slide.
+**Wilayah layar (desktop):**
+- `stage-image` + `stage-shade`: ilustrasi ruang (`SceneImages::backdrop`) dan lapisan pelembut di bawah papan/header.
+- `stage-character`: karakter setengah badan, kiri-bawah, tepi bawah terpotong rata di tepi layar; mengangguk saat teks diketik atau suara dibacakan.
+- `stage-header`: kapsul merek di kiri; di kanan tombol suara, pilihan bahasa, lonceng notifikasi, dan menu akun.
+- Reception: kartu bicara `stage-welcome` (sapaan, nama merek, tagline, narasi yang diketik, chip topik) di atas papan.
+- Ruang lain: panel `stage-content` di kanan (maks. 58% lebar) berisi kartu narator (`x-office-narrator`), judul ruang, dan slot halaman; panel scroll di dalam, panggung tidak.
+- `stage-menu`: papan lima kartu ruang di bawah (ikon + label, ruang aktif terisi); mulai di kanan karakter sehingga tidak menutupinya.
+- `chat-launcher`: pil "Tanya AI" (Ctrl/Cmd+K atau `/`) di sisi karakter; membuka laci chat (`ws-copilot`, `#chat-dock`) dari kanan. Saat laci terbuka panel menyempit dan papan mengalah (di reception papan disembunyikan). Escape menutup laci dan fokus kembali ke pil.
 
-**Reception = deck (desktop ≥1024px, 100dvh tanpa scroll):** kiri adalah slide sorter (thumbnail bernomor dengan gambar ruang, seperti panel PowerPoint); tengah adalah stage; bawah adalah bar subtitle. Slide 01 sambutan (nama, tagline, agenda berupa tautan ke ruang, tombol Mulai tur); slide 02-05 satu per ruang (angka besar berkontur, judul, ringkasan, poin layanan/contoh, tombol "Masuk ke ..." dan "Tanya AI soal ini"); slide terakhir "Tanya AI" berisi command bar dan chip prompt. Konten dan karakter bergantian sisi per slide.
+**Hook JS/Blade yang dijaga:** `.ws.stage[data-scene]` memuat Alpine `userShell` (toggle `is-copilot-open`, `is-busy`) dan `.ws-inner` memuat `officeStage`; `[data-stage-loader]`, `[data-stage-tour]`, `.stage-image`; tautan papan membawa `data-tour-line`; narator memakai `typed`, `typing`, `thinking`, `speaking`, `skipTyping()`, `toggleNarrator()`; chat tetap `#chat-dock`, `#chat-trigger`, `#chat-input`, event `chat:open`/`chat:ask`/`chat:pending`. Teks narasi selalu ada di HTML (`sr-only`); salinan yang diketik hanya visual.
 
-**Bar subtitle:** menampilkan narasi slide yang diketik (titik berpikir lalu huruf demi huruf, tombol Lewati), titik navigasi slide, tombol suara (Web Speech), putar otomatis (bar progres mengisi selama jeda), sebelumnya, dan berikutnya. Teks lengkap tersedia untuk pembaca layar lewat region `aria-live` yang berganti per slide.
+**Transisi antar-ruang:** klik tautan `/office/*` menambah `.is-leaving` (kamera mendekat, elemen lain memudar) dan menampilkan satu kalimat tur dari asisten (`ui.office.stage.walk.*`); navigasi ditahan 320 ms (tanpa suara), 560 ms (dengan suara), atau 820 ms (dengan kalimat tur). Durasi animasi keluar di `shell.css` tidak boleh lebih lama dari angka ini. Cross-document View Transitions tetap aktif di `base.css`.
 
-**Navigasi deck:** tombol, thumbnail, titik, keyboard (← → PageUp PageDown Home End), geser di layar sentuh, dan hash `#slide-N`. Ctrl/Cmd+K atau `/` melompat ke slide "Tanya AI" dan memfokuskan command bar; di halaman lain membuka copilot.
+**Sign-in (`x-layouts.guest`):** pembuka kantor. Ilustrasi reception, karakter di kiri, kartu judul di tengah berisi formulir; header hanya merek dan bahasa.
 
-**Aksen per slide/ruang:** `--accent` (properti terdaftar, jadi bisa dianimasikan) berganti iris/mint/coral/primary; latar, arch, angka, titik navigasi, dan bar progres ikut berubah warna dengan transisi halus.
+**Mobile (<900px):** karakter mengintip di belakang papan, kartu bicara mengecil, papan menjadi baris kartu geser, panel menjadi sheet, tombol suara disembunyikan, laci chat memenuhi layar.
 
-**Ruang (non-reception):** slide canvas. Kiri, presenter yang menempel (karakter kecil + bubble sambutan yang diketik, chip prompt kontekstual, tombol Lewati/Dengarkan); kanan, kanvas bernomor dengan header sampul dan isi halaman. Di mobile presenter menjadi bubble ringkas dan sorter menjadi tab bar bawah.
+**Aksesibilitas dan motion:** `prefers-reduced-motion` mematikan animasi, ketikan, dan transisi keluar. Seluruh kontrol adalah elemen native yang dapat difokus; laci tertutup memakai `visibility`. Tanpa JavaScript halaman dan tautan papan tetap dapat dipakai.
 
-**Copilot (chat):** panel dari kanan (layar penuh di mobile) dengan chip konteks ruang aktif; dibuka dari command pill "Tanya AI" di top bar, chip prompt, atau `chat:ask`. Escape menutup dan fokus kembali ke command pill.
-
-**Animasi:** isi slide masuk bertahap dari arah navigasi (`slide-in-next` / `slide-in-prev`), slide lama keluar ke arah sebaliknya, karakter muncul dengan pop, gradient judul mengalir, cincin arch berdenyut. Semua memakai `--ease-cine` dan fill `backwards` agar tidak menyisakan transform.
-
-**Transisi antar-halaman:** klik tautan `/office/*` menambah `.is-leaving` (konten memudar naik, 300 ms) lalu navigasi. Browser dengan cross-document View Transitions menjaga top bar, sorter, dan latar tetap diam sementara `ws-main` bergeser.
-
-**Aksesibilitas dan motion:** `prefers-reduced-motion` mematikan animasi, ketikan, dan view transition (slide berganti seketika). Seluruh kontrol adalah elemen native yang dapat difokus; slide non-aktif disembunyikan (`display: none`). Panel copilot tertutup memakai `visibility`. Tanpa JavaScript, slide pertama dan tautan agenda tetap dapat dipakai.
-
-**Gambar:** URL dibangun `SceneImages`. Gambar ruang dipakai di thumbnail sorter dan header kanvas; karakter dipakai besar di arch dan kecil sebagai avatar. Daftar dan placeholder acak: [VISUAL_ASSETS.md](VISUAL_ASSETS.md).
+**Gambar:** URL dibangun `SceneImages`. Ilustrasi ruang kini tampil layar penuh (`object-fit: cover`), bukan thumbnail; karakter tampil besar di panggung dan kecil sebagai avatar narator/laci. Daftar dan placeholder acak: [VISUAL_ASSETS.md](VISUAL_ASSETS.md).
 
 ## Referensi
 
