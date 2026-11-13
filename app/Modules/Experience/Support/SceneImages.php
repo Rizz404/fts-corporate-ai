@@ -40,7 +40,7 @@ final class SceneImages
     {
         if ($this->source() === self::SOURCE_LOCAL) {
             $path = trim(config('corporate.scenes.asset_path'), '/');
-            $extension = ltrim((string) config('corporate.scenes.local_extension', 'svg'), '.');
+            $extension = ltrim((string) config('corporate.scenes.local_extension', 'webp'), '.');
 
             return asset("{$path}/{$name}.{$extension}");
         }

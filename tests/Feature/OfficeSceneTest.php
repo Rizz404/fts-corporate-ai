@@ -38,8 +38,8 @@ class OfficeSceneTest extends TestCase
         foreach (['/office' => 'reception', '/office/knowledge' => 'knowledge', '/office/hr' => 'hr', '/office/it' => 'it', '/office/requests' => 'requests'] as $path => $scene) {
             $this->actingAs($user)->get($path)
                 ->assertOk()
-                ->assertSee("assets/corporate/{$scene}.svg", false)
-                ->assertSee('assets/corporate/assistant.svg', false)
+                ->assertSee("assets/corporate/{$scene}.webp", false)
+                ->assertSee('assets/corporate/assistant.webp', false)
                 ->assertSee('"scene":"'.$scene.'"', false);
         }
     }
@@ -77,10 +77,10 @@ class OfficeSceneTest extends TestCase
         $images = app(SceneImages::class);
 
         foreach (SceneCode::cases() as $scene) {
-            $this->assertStringEndsWith("/assets/corporate/{$scene->value}.svg", $images->backdrop($scene));
-            $this->assertFileExists(public_path("assets/corporate/{$scene->value}.svg"));
+            $this->assertStringEndsWith("/assets/corporate/{$scene->value}.webp", $images->backdrop($scene));
+            $this->assertFileExists(public_path("assets/corporate/{$scene->value}.webp"));
         }
-        $this->assertFileExists(public_path('assets/corporate/assistant.svg'));
+        $this->assertFileExists(public_path('assets/corporate/assistant.webp'));
         $this->assertFileExists(public_path('favicon.svg'));
     }
 
