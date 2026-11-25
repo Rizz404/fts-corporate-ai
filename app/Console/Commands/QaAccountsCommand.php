@@ -48,8 +48,21 @@ class QaAccountsCommand extends Command
             return self::FAILURE;
         }
 
-        $this->callSilently('db:seed', ['--class' => ReferenceSeeder::class, '--force' => true]);
-        $accounts = self::accounts($domain, Department::query()->pluck('id', 'slug')->all());
+        if (! $this->option('dry-run')) {
+            $this->callSilently('db:seed', ['--class' => ReferenceSeeder::class, '--force' => true]);
+        }
+
+        $departments = Department::query()->pluck('id', 'slug')->all();
+
+        foreach (['general', 'hr', 'it', 'engineering'] as $slug) {
+            if (! isset($departments[$slug])) {
+                $this->components->error("Department '{$slug}' is missing; run the reference seeder first.");
+
+                return self::FAILURE;
+            }
+        }
+
+        $accounts = self::accounts($domain, $departments);
 
         return $this->option('disable')
             ? $this->disable($disable, $accounts)
