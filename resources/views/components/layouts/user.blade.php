@@ -39,6 +39,7 @@
         x-bind:class="{ 'is-copilot-open': chatOpen, 'is-busy': aiBusy }"
         class="ws stage"
         data-stage
+        data-ai-watch-speaking=".narrator.is-speaking"
         data-scene="{{ $scene }}"
     >
         <div x-data="officeStage(@js($stage))" class="ws-inner" x-bind:class="{ 'is-speaking': speaking || typing }">

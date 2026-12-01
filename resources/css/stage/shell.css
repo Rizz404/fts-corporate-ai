@@ -43,7 +43,8 @@
     filter: brightness(1.08) saturate(1.1);
 }
 
-.ws-inner.is-speaking .stage-character {
+/* Fallback without JS; with it, ai-state.js moves her (data-ai-state on .ws). */
+.ws:not([data-ai-state]) .ws-inner.is-speaking .stage-character {
     animation: character-arrive 0.6s var(--ease-cine) 0.08s backwards, narrator-nod 1.6s ease-in-out 0.7s infinite;
     transform-origin: 50% 100%;
 }
