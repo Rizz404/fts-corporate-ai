@@ -111,6 +111,28 @@ class ConversationTest extends TestCase
         $this->assertTrue(ConversationMessage::query()->where('role', 'user')->where('text', 'Bagaimana cara mengajukan cuti?')->exists());
     }
 
+    public function test_a_source_id_written_as_a_string_still_counts(): void
+    {
+        $user = $this->employee();
+        $revision = $this->publishedRevision($this->leaveArticle());
+        $this->fakeModel([new ChatCompletionResult('{"text": "Ajukan ke HR 7 hari sebelumnya.", "source_revision_ids": ["'.$revision->id.'"]}', [], 'stop')]);
+
+        $this->say($user, $this->startConversation($user), 'Bagaimana cara mengajukan cuti?')
+            ->assertOk()
+            ->assertJsonPath('data.status', 'completed')
+            ->assertJsonPath('data.message.text', 'Ajukan ke HR 7 hari sebelumnya.');
+    }
+
+    public function test_a_string_id_that_is_not_a_plain_number_is_still_refused(): void
+    {
+        $user = $this->employee();
+        $revision = $this->publishedRevision($this->leaveArticle());
+        $this->fakeModel([new ChatCompletionResult('{"text": "x", "source_revision_ids": ["'.$revision->id.' or 1=1"]}', [], 'stop')]);
+
+        $this->say($user, $this->startConversation($user), 'Bagaimana cara mengajukan cuti?')
+            ->assertJsonPath('data.error_code', 'ai_invalid_source');
+    }
+
     public function test_answer_without_sources_becomes_no_source_fallback(): void
     {
         $user = $this->employee();
