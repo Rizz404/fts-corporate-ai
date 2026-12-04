@@ -63,6 +63,11 @@ final class AnswerValidator
 
         $clean = [];
         foreach ($ids as $id) {
+            // The local model often writes the id as a string ("3"); a plain positive number counts.
+            if (is_string($id) && preg_match('/^[1-9][0-9]{0,18}$/', $id) === 1) {
+                $id = (int) $id;
+            }
+
             if (! is_int($id) || ! in_array($id, $allowedRevisionIds, true)) {
                 return $this->fail(self::INVALID_SOURCE);
             }

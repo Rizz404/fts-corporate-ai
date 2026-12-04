@@ -205,7 +205,8 @@ class AssistantToolsTest extends TestCase
 
         $this->assertSame(6, ToolInvocation::query()->count());
         $this->assertCount(7, $fake->requests);
-        $this->assertSame(['completion_calls' => 7, 'tool_rounds' => 6, 'tool_invocations' => 6], array_intersect_key(AiTurn::query()->first()->usage, array_flip(['completion_calls', 'tool_rounds', 'tool_invocations'])));
+        // assertEquals: PostgreSQL jsonb does not keep the key order.
+        $this->assertEquals(['completion_calls' => 7, 'tool_rounds' => 6, 'tool_invocations' => 6], array_intersect_key(AiTurn::query()->first()->usage, array_flip(['completion_calls', 'tool_rounds', 'tool_invocations'])));
     }
 
     public function test_total_invocations_are_capped_at_twelve(): void
